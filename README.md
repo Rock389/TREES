@@ -1,16 +1,20 @@
-# TREES 4.0.1
-[Русская версия](README.ru.md)
+
+# TREES 4.1.0
+[Russian version](README.ru.md)
 
 A Lua script for Axiom that generates highly configurable trees.
 
-**Donate:** https://www.donationalerts.com/r/rock389
+**Donate here:** https://www.donationalerts.com/r/rock389
 
 > [!CAUTION]
 > **Important:** When copying a preset, delete all existing code first, otherwise the sliders won't update! (may have been fixed in the latest Axiom version, but probably not)
 
+> [!IMPORTANT]
+> Starting with version 4.1.0, gradient mode is enabled by default for everything. To randomize blocks, you additionally need to wrap them in `{}`. There is also a `linear_gradient({...}, n)` function that automatically creates a gradient from the given blocks. `{...}` — the blocks from which the gradient will be made; `n` — the smoothness of the transition between two blocks (recommended value: `2 - 3`). More details and examples below.
+
 ## Block Selection
 
-Unfortunately, there's no proper way to select blocks via buttons, so you'll have to do it via code.
+Unfortunately, there's no proper way to select blocks via buttons, so you'll have to write them by hand.
 
 At the beginning of the script there are lines:
 
@@ -22,13 +26,22 @@ At the beginning of the script there are lines:
 - `branches["outside_blocks"] = {...}` — additional blocks* around branches
 - `leaves["blocks"] = {...}` — leaves
 - `leaves["outside_blocks"] = {...}` — outer leaves layer
-- `oriented_blocks = {...}` — blocks that need proper orientation (fences, panes, slabs, trapdoors)
+- `oriented_blocks = {...}` — blocks that need proper orientation (fences, panes, slabs, trapdoors, stairs)
 
-*additional blocks are essentially trunk smoothing in certain non-random spots
+*additional blocks are essentially trunk smoothing in certain non-random spots. It is recommended to put fences there.
 
 Instead of `...`, list the blocks separated by commas using `blocks.<block_name>`. Example:
 
 `trunk["blocks"] = {blocks.oak_wood, blocks.spruce_wood}`
+
+By default, gradient mode is enabled for every line (except `oriented_blocks`, where it cannot be used). If you need to randomize blocks, you must additionally wrap them in `{}`. Complex gradients are also supported. For example:
+
+`branches["blocks"] = { {blocks.oak_wood, blocks.oak_planks}, {blocks.oak_planks, blocks.spruce_planks}, blocks.spruce_planks}`
+will create the following gradient: first a mix of oak wood and planks, then a mix of oak and spruce planks, then only spruce planks.
+
+For gradients, you can use the `linear_gradient({...}, n)` function, which automatically creates a gradient from the given blocks. `{...}` — the blocks from which the gradient will be made; `n` — the smoothness of the transition between two blocks (recommended value: `2 - 3`). For example:
+
+`trunk["blocks"] = linear_gradient({blocks.spruce_planks, blocks.stripped_spruce_wood, blocks.stripped_dark_oak_wood}, 2)`
 
 If you need to change a block state (e.g. candle count), use `withBlockProperty`:
 
@@ -36,7 +49,7 @@ If you need to change a block state (e.g. candle count), use `withBlockProperty`
 
 `leaves["outside_blocks"] = {candle2}`
 
-Blocks listed in `oriented_blocks` will automatically connect to adjacent blocks (fences and walls, glass panes, slabs, trapdoors, signs (wall_sign)).
+Blocks listed in `oriented_blocks` will automatically connect to adjacent blocks (fences and walls, glass panes, slabs, trapdoors, signs (wall_sign), stairs are supported).
 
 ## Parameters
 
@@ -84,16 +97,15 @@ Some parameters are in the code, others are sliders. If you add too many sliders
 | `trunk["count"]` | Minimum and maximum number of trunks |
 | `trunk["algorithm"]` | 1 — random (noisy), 2 — smooth |
 | `trunk["bark_density"]` | Trunk bark density/frequency (0-100%) |
-| `trunk["gradient_mode"]` | 1 — enable gradient mode for trunk blocks, 0 — disable. When gradient mode is on, blocks from `trunk["blocks"]` are not picked randomly but form a gradient |
 
 #### Branches
 
 | Parameter | Description |
 |-----------|-------------|
-| `branches["algorithm"]` | 1 — random, 2 — smooth |
+| `branches["algorithm"]` | 1 — random, 2 — smooth, 3 — smart algorithm that builds branches one block thick out of full blocks, stairs, slabs and trapdoors (see `TREES preset DEAD TREE.txt` or `TREES preset GRADIENT OAK.txt`). It requires a special way of setting `branches["blocks"]`: `branches["blocks"] = { {...}, {...}, {...}, {...} }` The first `...` is for solid blocks, the second for stairs, the third for slabs, the fourth for trapdoors (nothing prevents you from using slabs instead of trapdoors, for instance, but the branch may taper toward the end, and trapdoors are better suited for that). Randomization and gradients are also supported, but each `{...}` needs its own gradient. That is, you can end up with up to three curly-bracket groups. It may sound complicated, but I recommend looking at the preset — it'll make more sense. The algorithm is worth using |
 | `branches["curve_algorithm"]` | 1 — sine curve, 2 — linear |
 | `branches["bark_density"]` | Branch bark density/frequency (0-100%) |
-| `branches["gradient_mode"]` | 1 — enable gradient mode for branch blocks, 0 — disable. When gradient mode is on, blocks from `branches["blocks"]` are not picked randomly but form a gradient |
+| `branches["gradient_mode"]` | Gradient mode for branch blocks. 1 — gradient applies from the trunk base, 2 — from the branch start |
 | `branches["convexity"]` | 1 — bend away from the trunk, 2 — toward the trunk, 3 — both |
 | `branches["branching_count"]` | Minimum and maximum number of sub-branches per branch |
 | `branches["branching_length_coef"]` | Length coefficient of sub-branches relative to the branch length |
@@ -101,6 +113,7 @@ Some parameters are in the code, others are sliders. If you add too many sliders
 | `branches["compression"]` | Branch compression |
 | `branches["min_height"]` | Minimum height for branches to appear |
 | `branches["max_height_coef"]` | Maximum height coefficient for branches to appear, relative to trunk height |
+| `branches["enable_stabilization"]` | 1 — enable branch stabilization, 0 — disable. If enabled, branches are generated so that the tree has no side without branches ("bald spot") |
 
 #### Branches — extra parameters
 | Parameter | Description |
@@ -116,10 +129,18 @@ Some parameters are in the code, others are sliders. If you add too many sliders
 |-----------|-------------|
 | `leaves["start_y"]` | Lower bound of leaves appearance relative to the spawn block (e.g. at 0, leaves only generate in the upper hemisphere) |
 | `leaves["end_y"]` | Same, but upper bound of leaves appearance relative to the spawn block |
-| `leaves["start_x%"]` | Distance from branch/trunk start in percent, where leaves begin to generate (0 — everywhere, 100 — only the very tip) |
 | `leaves["compression"]` | Vertical compression of the leaves sphere (1.0 — sphere, >1 — compressed, <1 — stretched OR, if you prefer, from -1 to 0 — compressed, <-1 — stretched) |
-| `leaves["algorithm"]` | Leaves generation algorithm (1–6, see below) |
-| `leaves["quality"]` | Generation quality (1–10). Higher value — better quality, but slower generatio, but slower |
+| `leaves["start_x%"]` | Distance from branch/trunk start in percent, where leaves begin to generate (0 — everywhere, 100 — only the very tip) |
+| `leaves["algorithm"]` | Leaves generation algorithm (1–8, see below) |
+| `leaves["spawn_density"]` | Density in % of branch and trunk blocks that can generate leaves |
+| `leaves["quality"]` | Generation quality (1–10). Higher value — better quality, but slower generation |
+
+#### Leaves — extra parameters
+| Parameter | Description |
+|-----------|-------------|
+| `leaves["algo7_width"]` | [For algorithm 7] Radius (width) of hanging leaves |
+| `leaves["algo8_count"]` | [For algorithm 8] Minimum and maximum number of palm fronds |
+| `leaves["algo8_tilt_coef"]` | [For algorithm 8] Minimum and maximum tilt coefficient of palm fronds |
 
 ### Leaf Generation Algorithms (`leaves["algorithm"]`)
 
@@ -130,7 +151,9 @@ Some parameters are in the code, others are sliders. If you add too many sliders
 | 3 | The closer to the branch — the higher the chance |
 | 4 | Neighbor-based; farther from branches |
 | 5 | Neighbor-based; closer to branches (recommended) |
-| 6 | Farther from branches; improved algorithm (recommended) |
+| 6 | Farther from branches; improved algorithm |
+| 7 | Hanging leaves (like willow). The slider (leaves width) is used for length, `leaves["algo7_width"]` for width |
+| 8 | Palm leaves. Intended for palms without branches — but can also be tried on regular trees! Maybe something good will come out of it (for example, it is used that way in `TREES preset GRADIENT OAK.txt`) |
 
 ## Creating Presets
 
@@ -144,4 +167,8 @@ For parameters without sliders, just change the number directly in the code.
 
 ## Block Orientation
 
-Blocks in the `oriented_blocks` list automatically connect to adjacent trunk, branch, and leaves blocks. Supported: fences and walls, glass panes, slabs, trapdoors, and signs (wall_sign).
+Blocks in the `oriented_blocks` list automatically connect to adjacent trunk, branch, and leaves blocks. Fences and walls, glass panes, slabs, trapdoors, signs (wall_sign) and stairs are supported.
+
+## Updating Presets
+
+To automatically update presets (from version 4.0.0), you can use `presets_updater.py`. It updates all files located next to it in the `presets` folder. `TREES.lua` must also be placed next to the file.
