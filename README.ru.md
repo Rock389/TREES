@@ -174,3 +174,47 @@ Lua скрипт для Axiom, генерирующий гибко настра�
 ## Обновление пресетов
 
 Для автоматического обновления пресетов (начиная с версии 4.0.0) можно воспользоваться `presets_updater.py`. Он обновляет все файлы, находящиеся рядом с ним в папке `presets`. Рядом с файлом также должен лежать `TREES.lua`
+
+## Скриншоты
+
+Acacia
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/51c1685f-4cca-4398-ae6e-d4aef78e5dd3" />
+
+Big Acacia
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/eaabd6cc-8a2b-4866-8a5b-e660f9a4390a" />
+
+Birch
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/e3e333b4-4da5-431a-bf1d-99844e3405ac" />
+
+Cypress
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/1992af60-62fe-4dac-a3d0-c604ad895d4a" />
+
+Dark Gradient Seqouia
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/49b3b434-6275-43bc-92da-858562d387b7" />
+
+Dead Tree
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/becaa668-dba5-4859-9836-487898400cf8" />
+
+Gradient Oak
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/e395c4b0-cfcc-4045-bdd1-131de66a6bad" />
+
+Oak
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/dfccd84a-0da9-4845-acf7-7b16cf7e3b0d" />
+
+Palm
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/a0581e1a-4f23-4c67-b846-e4e31b73419d" />
+
+Pine
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/faeba19b-26be-4e59-974f-4e892409837f" />
+
+Seqouia
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/669273ea-ff09-4a43-bb07-7922c160f0d3" />
+
+Small Gradient Seqouia
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/255cd9e0-7aea-4056-8711-38fe16da1ac4" />
+
+Spruce
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/30f4c903-4039-4d28-9ce6-e641dbab1883" />
+
+Willow
+<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/9895d044-7026-4203-855d-044d861db5fe" />
